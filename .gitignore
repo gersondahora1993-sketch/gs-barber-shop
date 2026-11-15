@@ -1,0 +1,6 @@
+node_modules/
+npm-cache/
+*.log
+db.json
+agenda-*.csv
+.DS_Store

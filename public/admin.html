@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GS Barber Shop - Admin</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>GS BARBER SHOP</h1><p>Painel do barbeiro / admin</p></header>
+<nav><a href="index.html">Agendar</a><a href="admin.html" class="active">Painel Admin</a></nav>
+<div class="container">
+<div class="card" id="loginCard">
+<h2>Login (admin / 1234)</h2>
+<label>Usuário</label><input id="user" value="admin">
+<label>Senha</label><input id="pass" type="password" value="1234">
+<button onclick="login()">Entrar</button>
+<div id="loginMsg" class="msg"></div>
+</div>
+<div id="painel" style="display:none">
+<div class="kpis">
+<div class="kpi"><span>Agend. (mês)</span><strong id="kTotal">0</strong></div>
+<div class="kpi"><span>Faturamento</span><strong id="kFat">R$ 0</strong></div>
+<div class="kpi"><span>Concluídos</span><strong id="kConc">0</strong></div>
+<div class="kpi"><span>Ticket médio</span><strong id="kTicket">R$ 0</strong></div>
+</div>
+<div class="card">
+<h2>Agenda <input type="date" id="filtroData" style="max-width:180px;display:inline-block"> <select id="filtroBarb" style="max-width:180px;display:inline-block"><option value="">Todos barbeiros</option></select> <select id="filtroStatus" style="max-width:160px;display:inline-block"><option value="">Todos status</option><option value="pendente">pendente</option><option value="confirmado">confirmado</option><option value="concluido">concluido</option><option value="cancelado">cancelado</option></select> <button class="ghost" onclick="carregar()">Filtrar</button> <button class="ghost" onclick="carregar(true)">Todos</button></h2>
+<table><thead><tr><th>Data</th><th>Hora</th><th>Cliente</th><th>Tel</th><th>Barbeiro</th><th>Serviço</th><th>R$</th><th>Status</th><th>Ações</th></tr></thead><tbody id="lista"></tbody></table>
+</div>
+<div class="grid2">
+<div class="card"><h2>Barbeiros</h2><div id="barbList"></div><label>Nome</label><input id="nbNome"><label>Especialidade</label><input id="nbEsp"><label>Telefone</label><input id="nbTel"><button onclick="addBarbeiro()">Adicionar</button></div>
+<div class="card"><h2>Serviços</h2><div id="servList"></div><label>Nome</label><input id="nsNome"><label>Preço</label><input id="nsPreco" type="number"><label>Duração (min)</label><input id="nsDur" type="number" value="30"><button onclick="addServico()">Adicionar</button></div>
+</div>
+<div class="card"><h2>Relatório mensal</h2><input type="month" id="mesRel" style="max-width:200px"><button onclick="relatorio()">Gerar</button> <button class="ghost" onclick="exportar()">Exportar CSV</button><pre id="relOut" style="white-space:pre-wrap"></pre></div>
+<button class="danger" onclick="logout()">Sair</button>
+</div>
+</div>
+<script src="admin.js"></script>
+</body>
+</html>

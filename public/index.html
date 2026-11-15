@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GS Barber Shop - Agendamento</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>GS BARBER SHOP</h1>
+<p>Corte na régua • Agende seu horário</p>
+</header>
+<nav>
+<a href="index.html" class="active">Agendar</a>
+<a href="admin.html">Painel Admin</a>
+</nav>
+<div class="container">
+<div class="card">
+<h2>Serviços</h2>
+<div id="servicos" class="servico-list"></div>
+</div>
+<div class="card">
+<h2>Agendar horário</h2>
+<div class="grid2">
+<div>
+<label>Seu nome</label>
+<input id="nome" placeholder="Ex: João Silva">
+<label>WhatsApp (só números)</label>
+<input id="tel" placeholder="Ex: 11987654321">
+<label>Barbeiro</label>
+<select id="barbeiro"></select>
+<label>Data</label>
+<input type="date" id="data">
+</div>
+<div>
+<label>Horários disponíveis (09:00 - 19:00)</label>
+<div id="horas" class="horas"></div>
+<label>Observação</label>
+<textarea id="obs" rows="3" placeholder="Ex: degradê navalhado"></textarea>
+<div id="msg" class="msg"></div>
+<button onclick="agendar()">Confirmar agendamento</button>
+<button class="ghost" onclick="verMeus()">Meus agendamentos</button>
+</div>
+</div>
+</div>
+<div class="card" id="meusCard" style="display:none">
+<h2>Meus agendamentos</h2>
+<table><thead><tr><th>Data</th><th>Hora</th><th>Barbeiro</th><th>Serviço</th><th>Status</th><th></th></tr></thead><tbody id="meus"></tbody></table>
+</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
