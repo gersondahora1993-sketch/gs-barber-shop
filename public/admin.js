@@ -1,6 +1,7 @@
 let token = localStorage.getItem('gs_token') || '';
 let perfil = '';
 let editId = null;
+let marcaEq = null;
 function H() { return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }; }
 function toast(t, tipo) {
   const box = document.getElementById('toasts'); if (!box) return;
@@ -10,6 +11,18 @@ function toast(t, tipo) {
   setTimeout(() => d.remove(), 4200);
 }
 function fmtData(iso) { const p = String(iso || '').split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso; }
+function aplicaMarcaEq() {
+  if (!marcaEq) return;
+  document.querySelectorAll('[data-marca-nome]').forEach(e => e.textContent = marcaEq.nome);
+  document.querySelectorAll('.logo-mark').forEach(e => {
+    if (marcaEq.logo) { e.innerHTML = ''; e.style.backgroundImage = `url(${marcaEq.logo})`; e.style.backgroundSize = 'cover'; e.style.backgroundPosition = 'center'; }
+  });
+  document.title = `Painel — ${marcaEq.nome}`;
+  document.getElementById('ljPrevNome').textContent = marcaEq.nome;
+  document.getElementById('ljPrevHora').textContent = `${marcaEq.abertura || '09:00'} – ${marcaEq.fechamento || '19:00'}`;
+  const pv = document.getElementById('ljPrevLogo');
+  if (marcaEq.logo) { pv.innerHTML = ''; pv.style.backgroundImage = `url(${marcaEq.logo})`; pv.style.backgroundSize = 'cover'; pv.style.backgroundPosition = 'center'; }
+}
 
 async function login() {
   const user = document.getElementById('user').value, pass = document.getElementById('pass').value;
@@ -40,11 +53,61 @@ async function show(u) {
   const ehSup = perfil === 'suporte';
   document.getElementById('usersCard').style.display = ehSup ? 'block' : 'none';
   document.getElementById('navUsers').style.display = ehSup ? 'inline-block' : 'none';
+  document.getElementById('lojasCard').style.display = ehSup ? 'block' : 'none';
+  document.getElementById('navLojas').style.display = ehSup ? 'inline-block' : 'none';
+  await carregarMarca();
   carregar(); carregarCad(); relatorio();
-  if (ehSup) carregarUsers();
+  if (ehSup) { carregarUsers(); carregarLojas(); await carregarLojasSelects(); syncFiltroLojaEq(); }
+}
+/* ---- Marca da barbearia ---- */
+async function carregarMarca() {
+  const r = await fetch('/api/loja', { headers: H() });
+  if (!r.ok) return;
+  marcaEq = await r.json();
+  document.getElementById('ljNome').value = marcaEq.nome || '';
+  document.getElementById('ljAb').value = marcaEq.abertura || '09:00';
+  document.getElementById('ljFe').value = marcaEq.fechamento || '19:00';
+  aplicaMarcaEq();
+}
+function lerLogo() {
+  return new Promise((resolve) => {
+    const f = document.getElementById('ljLogo').files[0];
+    if (!f) return resolve(null);
+    if (f.size > 500 * 1024) return resolve({ erro: 'Logo muito grande (máx 500KB).' });
+    const rd = new FileReader();
+    rd.onload = () => resolve({ data: rd.result });
+    rd.readAsDataURL(f);
+  });
+}
+async function salvarLoja() {
+  const nome = document.getElementById('ljNome').value.trim();
+  const abertura = document.getElementById('ljAb').value;
+  const fechamento = document.getElementById('ljFe').value;
+  const logoRes = await lerLogo();
+  if (logoRes && logoRes.erro) { const m = document.getElementById('lojaMsg'); m.className = 'msg err'; m.textContent = logoRes.erro; return; }
+  const body = { nome, abertura, fechamento };
+  if (logoRes && logoRes.data) body.logo = logoRes.data;
+  const r = await fetch('/api/loja', { method: 'PUT', headers: H(), body: JSON.stringify(body) });
+  const j = await r.json();
+  const m = document.getElementById('lojaMsg');
+  if (!r.ok) { m.className = 'msg err'; m.textContent = j.error || 'Erro'; return; }
+  marcaEq = j; aplicaMarcaEq();
+  m.className = 'msg ok'; m.textContent = 'Marca salva! Seus clientes já veem o novo nome e logo.';
+  toast('Barbearia atualizada.', 'ok');
+}
+async function removerLogo() {
+  const r = await fetch('/api/loja', { method: 'PUT', headers: H(), body: JSON.stringify({ logo: '' }) });
+  const j = await r.json();
+  const m = document.getElementById('lojaMsg');
+  if (!r.ok) { m.className = 'msg err'; m.textContent = j.error || 'Erro'; return; }
+  marcaEq = j; aplicaMarcaEq();
+  document.getElementById('ljLogo').value = '';
+  m.className = 'msg ok'; m.textContent = 'Logo removida.';
 }
 async function carregar(todos) {
   const params = new URLSearchParams();
+  let lojaFiltro = '';
+  if (perfil === 'suporte') { lojaFiltro = document.getElementById('filtroLojaEq')?.value || ''; if (lojaFiltro) params.set('lojaId', lojaFiltro); }
   if (!todos) {
     const d = document.getElementById('filtroData').value; if (d) params.set('data', d);
     const b = document.getElementById('filtroBarb')?.value; if (b) params.set('barbeiroId', b);
@@ -54,9 +117,10 @@ async function carregar(todos) {
   const el = document.getElementById('lista');
   el.innerHTML = '<tr><td colspan=9 style="color:var(--muted)">Carregando agenda…</td></tr>';
   const list = await fetch('/api/agendamentos' + qs, { headers: H() }).then(r => r.json());
+  const nomeLoja = (marcaEq ? marcaEq.nome : 'sua barbearia');
   el.innerHTML = list.map(a => `<tr>
     <td>${fmtData(a.data)}</td><td><b>${a.hora}</b></td><td>${a.clienteNome}</td>
-    <td><a target="_blank" style="color:var(--green)" href="https://wa.me/55${a.clienteTelefone}?text=${encodeURIComponent('Olá ' + a.clienteNome + '! Aqui é da GS Barber Shop sobre seu horário ' + fmtData(a.data) + ' às ' + a.hora + '.')}">📲 ${a.clienteTelefone}</a></td>
+    <td><a target="_blank" style="color:var(--green)" href="https://wa.me/55${a.clienteTelefone}?text=${encodeURIComponent('Olá ' + a.clienteNome + '! Aqui é da ' + (a.lojaNome || nomeLoja) + ' sobre seu horário ' + fmtData(a.data) + ' às ' + a.hora + '.')}">📲 ${a.clienteTelefone}</a></td>
     <td>${a.barbeiroNome}</td><td>${a.servicoNome}</td><td><b>R$ ${a.preco}</b></td>
     <td><span class="badge ${a.status}">${a.status}</span></td>
     <td style="white-space:nowrap">
@@ -72,12 +136,12 @@ async function setStatus(id, status) {
   carregar(); relatorio();
 }
 async function carregarCad() {
-  const b = await fetch('/api/barbeiros').then(r => r.json());
-  const s = await fetch('/api/servicos').then(r => r.json());
-  document.getElementById('barbList').innerHTML = b.map(x => `<div><span>💈 <b>${x.nome}</b> <small style="color:var(--muted)">${x.especialidade || ''}</small></span><button class="danger sm" onclick="delB('${x.id}')">excluir</button></div>`).join('') || '<div>Nenhum barbeiro.</div>';
-  document.getElementById('servList').innerHTML = s.map(x => `<div><span>✂️ <b>${x.nome}</b> <small style="color:var(--gold)">R$ ${x.preco}</small></span><button class="danger sm" onclick="delS('${x.id}')">excluir</button></div>`).join('') || '<div>Nenhum serviço.</div>';
+  const b = await fetch('/api/barbeiros', { headers: H() }).then(r => r.json());
+  const s = await fetch('/api/servicos', { headers: H() }).then(r => r.json());
+  document.getElementById('barbList').innerHTML = (Array.isArray(b) ? b : []).map(x => `<div><span>💈 <b>${x.nome}</b> <small style="color:var(--muted)">${x.especialidade || ''}</small></span><button class="danger sm" onclick="delB('${x.id}')">excluir</button></div>`).join('') || '<div>Nenhum barbeiro.</div>';
+  document.getElementById('servList').innerHTML = (Array.isArray(s) ? s : []).map(x => `<div><span>✂️ <b>${x.nome}</b> <small style="color:var(--gold)">R$ ${x.preco}</small></span><button class="danger sm" onclick="delS('${x.id}')">excluir</button></div>`).join('') || '<div>Nenhum serviço.</div>';
   const fb = document.getElementById('filtroBarb');
-  if (fb) fb.innerHTML = '<option value="">Todos</option>' + b.map(x => `<option value="${x.id}">${x.nome}</option>`).join('');
+  if (fb) fb.innerHTML = '<option value="">Todos</option>' + (Array.isArray(b) ? b : []).map(x => `<option value="${x.id}">${x.nome}</option>`).join('');
 }
 async function addBarbeiro() {
   const nome = document.getElementById('nbNome').value.trim(), especialidade = document.getElementById('nbEsp').value.trim(), telefone = document.getElementById('nbTel').value.trim();
@@ -117,19 +181,45 @@ async function relatorio() {
     `Agendamentos: ${r.totalAgendamentos} (${r.pendentes} pendentes, ${r.confirmados} confirmados, ${r.concluidos} concluídos)\n\n` +
     `POR BARBEIRO\n${rank(r.porBarbeiro)}\n\nPOR SERVIÇO\n${rank(r.porServico)}`;
 }
-// ---- Gestão de usuários (suporte) ----
+// ---- Gestão de usuários + lojas (suporte) ----
+async function carregarLojasSelects() {
+  const list = await fetch('/api/lojas', { headers: H() }).then(r => r.json()).catch(() => []);
+  const opts = list.map(l => `<option value="${l.id}">${l.nome}</option>`).join('');
+  const f = document.getElementById('filtroLoja'); if (f) f.innerHTML = '<option value="">Todas</option>' + opts;
+  const nu = document.getElementById('nuLoja'); if (nu) nu.innerHTML = '<option value="">Padrão</option>' + opts;
+  const eu = document.getElementById('euLoja'); if (eu) eu.innerHTML = '<option value="">—</option>' + opts;
+  window._lojas = list;
+}
+function toggleLojaField() {
+  const p = document.getElementById('nuPerfil').value;
+  document.getElementById('nuLojaLbl').textContent = p === 'admin' ? 'Barbearia (vazio = criar nova)' : 'Barbearia';
+}
+function syncFiltroLojaEq() {
+  const w = document.getElementById('filtroLojaWrap');
+  const sel = document.getElementById('filtroLojaEq');
+  if (perfil !== 'suporte') { if (w) w.style.display = 'none'; return; }
+  if (w) w.style.display = 'block';
+  const list = window._lojas || [];
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Todas</option>' + list.map(l => `<option value="${l.id}">${l.nome}</option>`).join('');
+  if (cur) sel.value = cur;
+  sel.onchange = carregar;
+}
 async function carregarUsers() {
-  const list = await fetch('/api/usuarios', { headers: H() }).then(r => r.json());
+  const filtro = document.getElementById('filtroLoja')?.value || '';
+  let list = await fetch('/api/usuarios', { headers: H() }).then(r => r.json());
+  if (filtro) list = list.filter(u => (u.lojaId || '') === filtro);
   document.getElementById('users').innerHTML = list.map(u => `<tr>
     <td><b>${u.user}</b></td><td>${u.nome}</td><td>${u.telefone || '—'}</td>
     <td><span class="badge ${u.perfil}">${u.perfil}</span></td>
+    <td>${u.lojaNome || '—'}</td>
     <td>${u.ativo === false ? '❌ não' : '✅ sim'}</td><td>${u.totalAgendamentos || 0}</td>
     <td><button class="ghost sm" onclick="editUser('${u.id}')">Editar</button></td>
-  </tr>`).join('') || '<tr><td colspan=7>Sem usuários</td></tr>';
+  </tr>`).join('') || '<tr><td colspan=8>Sem usuários</td></tr>';
   window._users = list;
 }
 async function addUser() {
-  const body = { nome: document.getElementById('nuNome').value, user: document.getElementById('nuUser').value, telefone: document.getElementById('nuTel').value, pass: document.getElementById('nuPass').value, perfil: document.getElementById('nuPerfil').value };
+  const body = { nome: document.getElementById('nuNome').value, user: document.getElementById('nuUser').value, telefone: document.getElementById('nuTel').value, pass: document.getElementById('nuPass').value, perfil: document.getElementById('nuPerfil').value, lojaId: document.getElementById('nuLoja').value };
   const r = await fetch('/api/usuarios', { method: 'POST', headers: H(), body: JSON.stringify(body) });
   const j = await r.json();
   if (!r.ok) return toast(j.error || 'Erro', 'err');
@@ -145,12 +235,13 @@ function editUser(id) {
   document.getElementById('euTel').value = u.telefone || '';
   document.getElementById('euPerfil').value = u.perfil;
   document.getElementById('euAtivo').value = String(u.ativo !== false);
+  document.getElementById('euLoja').value = u.lojaId || '';
   document.getElementById('euPass').value = '';
   document.getElementById('usersCard').scrollIntoView({ behavior: 'smooth' });
 }
 async function saveUser() {
   if (!editId) return toast('Escolha um usuário em Editar.', 'err');
-  const body = { nome: document.getElementById('euNome').value, telefone: document.getElementById('euTel').value, perfil: document.getElementById('euPerfil').value, ativo: document.getElementById('euAtivo').value === 'true' };
+  const body = { nome: document.getElementById('euNome').value, telefone: document.getElementById('euTel').value, perfil: document.getElementById('euPerfil').value, ativo: document.getElementById('euAtivo').value === 'true', lojaId: document.getElementById('euLoja').value };
   const p = document.getElementById('euPass').value;
   if (p) body.pass = p;
   const r = await fetch('/api/usuarios/' + editId, { method: 'PUT', headers: H(), body: JSON.stringify(body) });
@@ -167,5 +258,22 @@ async function delUser() {
   editId = null;
   document.getElementById('euId').value = ''; document.getElementById('euNome').value = ''; document.getElementById('euTel').value = '';
   toast('Conta excluída.', 'ok'); carregarUsers();
+}
+async function carregarLojas() {
+  const list = await fetch('/api/lojas', { headers: H() }).then(r => r.json()).catch(() => []);
+  document.getElementById('lojas').innerHTML = list.map(l => `<tr>
+    <td><b>${l.nome}</b></td><td>${l.abertura || ''}–${l.fechamento || ''}</td>
+    <td>${l.totalClientes || 0}</td><td>${l.totalAgendamentos || 0}</td>
+    <td><button class="danger sm" onclick="delLoja('${l.id}','${l.nome.replace(/'/g, '')}')">Excluir loja</button></td>
+  </tr>`).join('') || '<tr><td colspan=5>Nenhuma loja.</td></tr>';
+}
+async function delLoja(id, nome) {
+  if (!confirm(`Excluir a barbearia "${nome}" e TODOS os dados dela (clientes, agenda, serviços)?`)) return;
+  if (!confirm('Confirmar de novo: isso é irreversível.')) return;
+  const r = await fetch('/api/lojas/' + id, { method: 'DELETE', headers: H() });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) return toast(j.error || 'Erro', 'err');
+  toast('Barbearia excluída.', 'ok');
+  carregarLojas(); carregarLojasSelects(); carregarUsers();
 }
 if (token) show();

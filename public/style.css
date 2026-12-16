@@ -29,8 +29,8 @@ a{color:var(--gold)}
 .topbar-in{max-width:1140px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text)}
 .logo-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-family:var(--font-d);
-  font-weight:800;font-size:1.05rem;color:#14100a;background:linear-gradient(135deg,var(--gold),var(--gold2));
-  box-shadow:0 6px 22px rgba(232,185,74,.35)}
+  font-weight:800;font-size:1.05rem;color:#14100a;background:linear-gradient(135deg,var(--gold),var(--gold2)) no-repeat center/cover;
+  box-shadow:0 6px 22px rgba(232,185,74,.35);overflow:hidden}
 .brand b{font-family:var(--font-d);font-size:1rem;letter-spacing:.06em}
 .brand small{display:block;font-size:.72rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
 .nav{margin-left:auto;display:flex;gap:8px}

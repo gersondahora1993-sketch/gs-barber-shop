@@ -4,27 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GS Barber Shop — Agende seu horário</title>
-<meta name="description" content="Agende corte, barba e mais na GS Barber Shop em menos de 1 minuto.">
+<meta name="description" content="Agende corte, barba e mais na sua barbearia em menos de 1 minuto.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
-<a class="brand" href="index.html"><span class="logo-mark">GS</span><span><b>GS BARBER SHOP</b><small>Agendamento online</small></span></a>
+<a class="brand" href="index.html"><span class="logo-mark">GS</span><span><b data-marca-nome>GS BARBER SHOP</b><small>Agendamento online</small></span></a>
 <nav class="nav"><a href="index.html" class="active">Agendar</a><a href="admin.html">Equipe</a></nav>
 </div></header>
 
 <div class="container">
 <section class="hero">
-<span class="kicker">✂ Barbearia • desde 09:00 às 19:00</span>
-<h1>Seu corte marcado em <em>menos de 1 minuto.</em></h1>
-<p>Escolha o serviço, o barbeiro e o horário. Confirme no WhatsApp e chegue direto na cadeira — sem fila, sem espera.</p>
+<span class="kicker">✂ Barbearia • <span id="heroHorario">09:00–19:00</span></span>
+<h1>Sua barbearia, <em data-marca-nome>sua marca.</em></h1>
+<p>Cada barbearia tem seu nome, sua logo, seus barbeiros e seus horários. O cliente agenda em menos de 1 minuto e confirma no WhatsApp.</p>
 <div class="btn-row">
 <button onclick="document.getElementById('agendarSec').scrollIntoView({behavior:'smooth'})">Agendar agora</button>
-<button class="ghost" onclick="tab('cad');document.getElementById('authCard').scrollIntoView({behavior:'smooth'})">Criar conta grátis</button>
+<button class="ghost" onclick="document.getElementById('authCard').scrollIntoView({behavior:'smooth'})">Criar conta grátis</button>
 </div>
 <div class="hero-stats">
-<div><b id="hsServ">5</b><span>serviços</span></div>
-<div><b>09–19h</b><span>todos os dias</span></div>
+<div><b id="hsServ">–</b><span>serviços</span></div>
+<div><b id="heroHorario2">09–19h</b><span>horário da casa</span></div>
 <div><b>WhatsApp</b><span>confirmação automática</span></div>
 </div>
 </section>
@@ -33,8 +33,8 @@
 <div class="card auth-grid" id="authCard">
 <div class="auth-brand">
 <span class="logo-mark">GS</span>
-<h2>Sua conta, <em>seus horários.</em></h2>
-<p>Cada cliente tem login próprio. Ninguém vê os agendamentos de ninguém.</p>
+<h2>Sua conta na <em data-marca-nome>sua barbearia.</em></h2>
+<p>Cada cliente tem login próprio dentro da sua barbearia. Ninguém vê os agendamentos de ninguém — nem de outra loja.</p>
 <ul>
 <li>Agende e cancele quando quiser</li>
 <li>Histórico completo dos seus cortes</li>
@@ -61,6 +61,7 @@
 <div><label>WhatsApp</label><input id="cTel" placeholder="Ex: 11987654321" inputmode="numeric"></div>
 <div><label>Senha (mín. 4 caracteres)</label><input id="cPass" type="password" placeholder="Escolha uma senha"></div>
 </div>
+<label>Sua barbearia</label><select id="cLoja"><option>Carregando…</option></select>
 <button onclick="cadastrar()" style="width:100%">Criar minha conta</button>
 </div>
 <div id="authMsg" class="msg"></div>
@@ -71,7 +72,7 @@
 <div id="app" style="display:none">
 <div class="card">
 <div class="card-head"><span class="icon">👋</span><div>
-<h2>Olá, <span id="hello"></span>!</h2>
+<h2>Olá, <span id="hello"></span>! <small style="color:var(--muted)">· <span data-marca-nome></span></small></h2>
 <p>Gerencie seus dados e agende abaixo.</p>
 </div>
 <span style="margin-left:auto" class="user-chip"><span class="avatar" id="avatar">?</span><button class="ghost sm" onclick="sair()">Sair</button></span>
@@ -100,7 +101,7 @@
 
 <div class="card">
 <div class="card-head"><span class="icon">📅</span><div>
-<h2>2 · Barbeiro, data e horário</h2><p>Slots de 30 min, das 09:00 às 19:00.</p>
+<h2>2 · Barbeiro, data e horário</h2><p>Horários da casa: <b data-slot-range>09:00 – 19:00</b>.</p>
 </div></div>
 <ol class="steps"><li id="st1"><i>1</i>Serviço</li><li id="st2"><i>2</i>Data e barbeiro</li><li id="st3"><i>3</i>Horário</li></ol>
 <div class="grid2">
@@ -130,7 +131,7 @@
 </div>
 </div>
 
-<footer>GS Barber Shop • feito para portfólio — agendamento real com login, privacidade e suporte geral.</footer>
+<footer><span data-marca-nome>GS Barber Shop</span> • sistema multi-barbearia — cada loja com sua marca e seus dados.</footer>
 </div>
 <div id="toasts"></div>
 <script src="app.js"></script>

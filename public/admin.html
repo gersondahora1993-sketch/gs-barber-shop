@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GS Barber Shop — Painel da equipe</title>
+<title>Painel da equipe — Configurações da barbearia</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
-<a class="brand" href="index.html"><span class="logo-mark">GS</span><span><b>GS BARBER SHOP</b><small>Painel da equipe</small></span></a>
+<a class="brand" href="index.html"><span class="logo-mark">GS</span><span><b data-marca-nome>Painel</b><small>Painel da equipe</small></span></a>
 <nav class="nav"><a href="index.html">Agendar</a><a href="admin.html" class="active">Equipe</a></nav>
 </div></header>
 
@@ -17,16 +17,16 @@
 <div class="auth-brand">
 <span class="logo-mark">GS</span>
 <h2>Área da <em>equipe.</em></h2>
-<p>Gerencie agenda, serviços, barbeiros e relatórios em um só lugar.</p>
+<p>Gerencie agenda, serviços, barbeiros, marca e relatórios em um só lugar.</p>
 <ul>
 <li>Agenda por dia, barbeiro e status</li>
-<li>Relatório de faturamento mensal</li>
-<li>Suporte geral gerencia usuários</li>
+<li>Nome + logo da sua barbearia</li>
+<li>Suporte geral gerencia usuários e lojas</li>
 </ul>
 </div>
 <div class="auth-form">
 <h2>Login da equipe</h2>
-<p style="color:var(--muted);font-size:.82rem"><b>admin</b> (barbeiro/gerente) • <b>suporte</b> (acesso geral + usuários)</p>
+<p style="color:var(--muted);font-size:.82rem"><b>admin</b> (sua barbearia) • <b>suporte</b> (acesso geral)</p>
 <label>Usuário</label><input id="user" value="admin" autocomplete="username">
 <label>Senha</label><input id="pass" type="password" autocomplete="current-password">
 <button onclick="login()" style="width:100%">Entrar no painel</button>
@@ -36,7 +36,7 @@
 
 <div id="painel" style="display:none">
 <nav class="section-nav">
-<a href="#secAgenda">📅 Agenda</a><a href="#secCad">💈 Cadastros</a><a href="#secRel">📊 Relatório</a><a href="#usersCard" id="navUsers" style="display:none">👥 Usuários</a>
+<a href="#secAgenda">📅 Agenda</a><a href="#secMarca">🎨 Minha barbearia</a><a href="#secCad">💈 Cadastros</a><a href="#secRel">📊 Relatório</a><a href="#usersCard" id="navUsers" style="display:none">👥 Usuários</a><a href="#lojasCard" id="navLojas" style="display:none">🏪 Lojas</a>
 <span style="margin-left:auto" class="user-chip"><span class="avatar" id="avatarEq">?</span><span><strong id="who"></strong><br><small id="whoPerfil" style="color:var(--muted)"></small></span><button class="ghost sm" onclick="logout()">Sair</button></span>
 </nav>
 
@@ -48,8 +48,9 @@
 </div>
 
 <div class="card" id="secAgenda">
-<div class="card-head"><span class="icon">📅</span><div><h2>Agenda</h2><p>Confirme, conclua ou cancele com 1 clique.</p></div></div>
+<div class="card-head"><span class="icon">📅</span><div><h2>Agenda — <span data-marca-nome></span></h2><p>Confirme, conclua ou cancele com 1 clique.</p></div></div>
 <div class="toolbar">
+<div id="filtroLojaWrap" style="display:none"><label>Barbearia</label><select id="filtroLojaEq"><option value="">Todas</option></select></div>
 <div><label>Data</label><input type="date" id="filtroData"></div>
 <div><label>Barbeiro</label><select id="filtroBarb"><option value="">Todos</option></select></div>
 <div><label>Status</label><select id="filtroStatus"><option value="">Todos</option><option value="pendente">pendente</option><option value="confirmado">confirmado</option><option value="concluido">concluido</option><option value="cancelado">cancelado</option></select></div>
@@ -59,28 +60,59 @@
 <div class="table-wrap"><table><thead><tr><th>Data</th><th>Hora</th><th>Cliente</th><th>Tel</th><th>Barbeiro</th><th>Serviço</th><th>R$</th><th>Status</th><th>Ações</th></tr></thead><tbody id="lista"></tbody></table></div>
 </div>
 
+<div class="card" id="secMarca">
+<div class="card-head"><span class="icon">🎨</span><div><h2>Minha barbearia</h2><p>Nome, logo e horários — só da sua loja. Outras barbearias não veem.</p></div></div>
+<div class="grid2">
+<div>
+<label>Nome da barbearia</label><input id="ljNome" maxlength="60" placeholder="Ex: Barbearia do Zé">
+<div class="grid2">
+<div><label>Abertura</label><input id="ljAb" type="time" value="09:00"></div>
+<div><label>Fechamento</label><input id="ljFe" type="time" value="19:00"></div>
+</div>
+<label>Logo (PNG/JPG até ~500KB)</label><input id="ljLogo" type="file" accept="image/png,image/jpeg,image/webp">
+<div class="btn-row"><button onclick="salvarLoja()">Salvar marca</button><button class="ghost" onclick="removerLogo()">Remover logo</button></div>
+<div id="lojaMsg" class="msg"></div>
+</div>
+<div>
+<label>Prévia</label>
+<div class="resumo" style="display:flex;gap:12px;align-items:center">
+<span class="logo-mark" id="ljPrevLogo">GS</span>
+<div><b id="ljPrevNome" data-marca-nome>—</b><br><small style="color:var(--muted)" id="ljPrevHora">09:00 – 19:00</small></div>
+</div>
+<p style="color:var(--muted);font-size:.82rem">A logo aparece no topo do site, na tela de login e no hero dos seus clientes.</p>
+</div>
+</div>
+</div>
+
 <div class="grid2" id="secCad">
 <div class="card"><div class="card-head"><span class="icon">💈</span><h2>Barbeiros</h2></div><div class="list-plain" id="barbList"></div><label>Nome</label><input id="nbNome"><label>Especialidade</label><input id="nbEsp"><label>Telefone</label><input id="nbTel"><button onclick="addBarbeiro()">+ Adicionar barbeiro</button></div>
 <div class="card"><div class="card-head"><span class="icon">✂️</span><h2>Serviços</h2></div><div class="list-plain" id="servList"></div><label>Nome</label><input id="nsNome"><div class="grid2"><div><label>Preço</label><input id="nsPreco" type="number"></div><div><label>Duração (min)</label><input id="nsDur" type="number" value="30"></div></div><button onclick="addServico()">+ Adicionar serviço</button></div>
 </div>
 
-<div class="card" id="secRel"><div class="card-head"><span class="icon">📊</span><div><h2>Relatório mensal</h2><p>Faturamento, ticket médio e ranking.</p></div></div>
+<div class="card" id="secRel"><div class="card-head"><span class="icon">📊</span><div><h2>Relatório mensal</h2><p>Só os números da sua barbearia.</p></div></div>
 <div class="toolbar"><div><label>Mês</label><input type="month" id="mesRel"></div><div><button class="ghost sm" onclick="relatorio()">Gerar</button></div><div><button class="ghost sm" onclick="exportar()">⬇ Exportar CSV</button></div></div>
 <pre id="relOut">—</pre></div>
 
 <div class="card" id="usersCard" style="display:none">
-<div class="card-head"><span class="icon">👥</span><div><h2>Usuários <small style="color:var(--gold)">· suporte geral</small></h2><p>Crie, edite, desative ou exclua contas. Desativado não entra.</p></div></div>
-<div class="table-wrap"><table><thead><tr><th>Usuário</th><th>Nome</th><th>Telefone</th><th>Perfil</th><th>Ativo</th><th>Agend.</th><th></th></tr></thead><tbody id="users"></tbody></table></div>
+<div class="card-head"><span class="icon">👥</span><div><h2>Usuários <small style="color:var(--gold)">· suporte geral</small></h2><p>Crie, edite, desative ou exclua contas de qualquer barbearia.</p></div></div>
+<div class="toolbar"><div><label>Filtrar barbearia</label><select id="filtroLoja"><option value="">Todas</option></select></div><div><button class="ghost sm" onclick="carregarUsers()">Aplicar</button></div></div>
+<div class="table-wrap"><table><thead><tr><th>Usuário</th><th>Nome</th><th>Telefone</th><th>Perfil</th><th>Barbearia</th><th>Ativo</th><th>Agend.</th><th></th></tr></thead><tbody id="users"></tbody></table></div>
 <h3>Novo usuário</h3>
 <div class="grid2">
 <div><label>Nome</label><input id="nuNome"><label>Usuário (login)</label><input id="nuUser"><label>Telefone</label><input id="nuTel"></div>
-<div><label>Senha</label><input id="nuPass" type="password"><label>Perfil</label><select id="nuPerfil"><option value="cliente">cliente</option><option value="admin">admin</option><option value="suporte">suporte</option></select><button onclick="addUser()">Criar usuário</button></div>
+<div><label>Senha</label><input id="nuPass" type="password"><label>Perfil</label><select id="nuPerfil" onchange="toggleLojaField()"><option value="cliente">cliente</option><option value="admin">admin (nova barbearia própria)</option><option value="suporte">suporte</option></select><label id="nuLojaLbl">Barbearia</label><select id="nuLoja"><option value="">Padrão</option></select><button onclick="addUser()">Criar usuário</button></div>
 </div>
 <h3>Editar usuário</h3>
 <div class="grid2">
-<div><label>ID</label><input id="euId" readonly><label>Nome</label><input id="euNome"><label>Telefone</label><input id="euTel"></div>
+<div><label>ID</label><input id="euId" readonly><label>Nome</label><input id="euNome"><label>Telefone</label><input id="euTel"><label>Barbearia</label><select id="euLoja"><option value="">—</option></select></div>
 <div><label>Perfil</label><select id="euPerfil"><option value="cliente">cliente</option><option value="admin">admin</option><option value="suporte">suporte</option></select><label>Ativo</label><select id="euAtivo"><option value="true">sim</option><option value="false">não</option></select><label>Nova senha (vazio = manter)</label><input id="euPass" type="password"><div class="btn-row"><button onclick="saveUser()">Salvar</button><button class="danger" onclick="delUser()">Excluir conta</button></div></div>
 </div>
+</div>
+
+<div class="card" id="lojasCard" style="display:none">
+<div class="card-head"><span class="icon">🏪</span><div><h2>Barbearias <small style="color:var(--gold)">· suporte geral</small></h2><p>Cada loja tem nome, logo e dados independentes.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Horário</th><th>Clientes</th><th>Agend.</th><th></th></tr></thead><tbody id="lojas"></tbody></table></div>
+<p style="color:var(--muted);font-size:.82rem">Excluir uma barbearia remove barbeiros, serviços, agendamentos e contas dela (ação irreversível).</p>
 </div>
 </div>
 </div>

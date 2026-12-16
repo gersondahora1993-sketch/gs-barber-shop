@@ -1,5 +1,6 @@
 let token = localStorage.getItem('gs_cli') || '';
 let eu = null;
+let marca = null;
 let servicos = [], barbeiros = [];
 let servicoSel = null, horaSel = null;
 
@@ -27,6 +28,18 @@ function step(n) {
     el.classList.toggle('now', i + 1 === n);
   });
 }
+/* Aplica nome + logo da barbearia do cliente em toda a tela */
+function aplicaMarca() {
+  if (!marca) return;
+  document.querySelectorAll('[data-marca-nome]').forEach(e => e.textContent = marca.nome);
+  document.querySelectorAll('.logo-mark').forEach(e => {
+    if (marca.logo) { e.innerHTML = ''; e.style.backgroundImage = `url(${marca.logo})`; e.style.backgroundSize = 'cover'; e.style.backgroundPosition = 'center'; }
+  });
+  const wa = document.querySelectorAll('[data-marca-wa]');
+  wa.forEach(e => e.textContent = marca.nome);
+  const hs = document.getElementById('heroHorario'); if (hs) hs.textContent = `${marca.abertura || '09:00'}–${marca.fechamento || '19:00'}`;
+  document.title = `${marca.nome} — Agende seu horário`;
+}
 
 function tab(q) {
   document.getElementById('boxLogin').style.display = q === 'login' ? 'block' : 'none';
@@ -34,6 +47,11 @@ function tab(q) {
   document.getElementById('tabLogin').classList.toggle('on', q === 'login');
   document.getElementById('tabCad').classList.toggle('on', q === 'cad');
   document.getElementById('authTitle').textContent = q === 'login' ? 'Entrar' : 'Criar conta';
+}
+async function carregarLojas() {
+  const list = await fetch('/api/lojas/publicas').then(r => r.json()).catch(() => []);
+  const sel = document.getElementById('cLoja');
+  sel.innerHTML = list.map(l => `<option value="${l.id}">${l.nome}</option>`).join('') || '<option value="">Nenhuma barbearia ativa</option>';
 }
 async function fazerLogin() {
   const user = document.getElementById('lUser').value.trim();
@@ -52,18 +70,23 @@ async function cadastrar() {
   const user = document.getElementById('cUser').value.trim();
   const telefone = document.getElementById('cTel').value.trim();
   const pass = document.getElementById('cPass').value;
-  const r = await fetch('/api/clientes/cadastro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome, user, telefone, pass }) });
+  const lojaId = document.getElementById('cLoja').value;
+  if (!lojaId) return authMsg('Escolha a barbearia.', false);
+  const r = await fetch('/api/clientes/cadastro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome, user, telefone, pass, lojaId }) });
   const j = await r.json();
   if (!r.ok) return authMsg(j.error || 'Falha no cadastro', false);
   token = j.token; localStorage.setItem('gs_cli', token);
   toast('Conta criada! Vamos agendar seu primeiro horário.', 'ok');
   entrar();
 }
-function sair() { localStorage.removeItem('gs_cli'); token = ''; eu = null; location.reload(); }
+function sair() { localStorage.removeItem('gs_cli'); token = ''; eu = null; marca = null; location.reload(); }
 async function entrar() {
   const r = await fetch('/api/me', { headers: H() });
   if (!r.ok) { sair(); return; }
   eu = await r.json();
+  marca = eu.loja || null;
+  if (!marca && eu.lojaId) marca = await fetch('/api/loja/publica?lojaId=' + eu.lojaId).then(x => x.json()).catch(() => null);
+  aplicaMarca();
   document.getElementById('authCard').style.display = 'none';
   document.getElementById('app').style.display = 'block';
   document.getElementById('hello').textContent = eu.nome.split(' ')[0];
@@ -80,7 +103,7 @@ async function salvarPerfil() {
   const j = await r.json();
   const m = document.getElementById('perfilMsg');
   if (!r.ok) { m.className = 'msg err'; m.textContent = j.error; return; }
-  eu = j; m.className = 'msg ok'; m.textContent = 'Dados salvos!';
+  eu = { ...eu, ...j }; m.className = 'msg ok'; m.textContent = 'Dados salvos!';
   document.getElementById('hello').textContent = eu.nome.split(' ')[0];
   document.getElementById('avatar').textContent = (eu.nome || '?').trim().charAt(0).toUpperCase();
   document.getElementById('mePass').value = '';
@@ -90,10 +113,11 @@ async function salvarPerfil() {
 async function load() {
   document.getElementById('servicos').innerHTML = '<div class="servico">Carregando…</div>'.repeat(3);
   const [s, b] = await Promise.all([
-    fetch('/api/servicos').then(r => r.json()),
-    fetch('/api/barbeiros').then(r => r.json())
+    fetch('/api/servicos', { headers: H() }).then(r => r.json()),
+    fetch('/api/barbeiros', { headers: H() }).then(r => r.json())
   ]);
-  servicos = s.filter(x => x.ativo !== false); barbeiros = b.filter(x => x.ativo !== false);
+  servicos = (Array.isArray(s) ? s : []).filter(x => x.ativo !== false);
+  barbeiros = (Array.isArray(b) ? b : []).filter(x => x.ativo !== false);
   const hs = document.getElementById('hsServ'); if (hs) hs.textContent = servicos.length;
   const sb = document.getElementById('barbeiro');
   sb.innerHTML = barbeiros.map(x => `<option value="${x.id}">${x.nome} — ${x.especialidade || 'corte'}</option>`).join('');
@@ -121,13 +145,18 @@ async function loadHoras() {
   if (!data || !barbeiroId) return;
   const div = document.getElementById('horas');
   div.innerHTML = '<span style="color:var(--muted);font-size:.85rem">Buscando horários…</span>';
-  const r = await fetch(`/api/horarios-disponiveis?data=${data}&barbeiroId=${barbeiroId}&servicoId=${servicoSel || ''}`).then(x => x.json());
-  const todas = []; for (let h = 9; h < 19; h++) { todas.push(String(h).padStart(2, '0') + ':00'); todas.push(String(h).padStart(2, '0') + ':30'); }
+  const r = await fetch(`/api/horarios-disponiveis?data=${data}&barbeiroId=${barbeiroId}&servicoId=${servicoSel || ''}`, { headers: H() }).then(x => x.json());
+  const ini = marca ? marca.abertura || '09:00' : '09:00';
+  const fim = marca ? marca.fechamento || '19:00' : '19:00';
+  const [h0, m0] = ini.split(':').map(Number); const [h1] = fim.split(':').map(Number);
+  const todas = []; for (let h = h0; h < h1; h++) { todas.push(String(h).padStart(2, '0') + ':00'); todas.push(String(h).padStart(2, '0') + ':30'); }
+  if (m0 === 30) todas.shift();
   div.innerHTML = todas.map(h => {
     const ok = r.disponiveis.includes(h);
     return `<div class="hora ${ok ? '' : 'ocup'}" role="button" tabindex="0" onclick="selHora('${h}')">${h}</div>`;
-  }).join('');
+  }).join('') || '<span style="color:var(--muted)">Sem horários neste dia.</span>';
   horaSel = null; resumo(); step(2);
+  const lb = document.querySelector('[data-slot-range]'); if (lb) lb.textContent = `${ini} – ${fim}`;
 }
 function selHora(h) {
   horaSel = h;
@@ -157,7 +186,8 @@ async function agendar() {
     if (!res.ok) { showMsg(j.error || 'Erro', false); return; }
     const serv = servicos.find(s => s.id === servicoSel);
     const barb = barbeiros.find(b => b.id === barbeiroId);
-    const txt = encodeURIComponent(`Olá ${eu.nome}! Seu horário na GS Barber Shop está marcado: ${serv?.nome} com ${barb?.nome} dia ${fmtData(data)} às ${horaSel}.`);
+    const nomeLoja = marca ? marca.nome : 'nossa barbearia';
+    const txt = encodeURIComponent(`Olá ${eu.nome}! Seu horário na ${nomeLoja} está marcado: ${serv?.nome} com ${barb?.nome} dia ${fmtData(data)} às ${horaSel}.`);
     const link = `https://wa.me/55${eu.telefone}?text=${txt}`;
     showMsg(`Agendado com sucesso! ${fmtData(data)} às ${horaSel}.`, true, link);
     window.open(link, '_blank');
@@ -199,4 +229,5 @@ async function remarcar(id) {
   toast('Horário remarcado!', 'ok');
   verMeus(); loadHoras();
 }
+carregarLojas();
 if (token) entrar();
