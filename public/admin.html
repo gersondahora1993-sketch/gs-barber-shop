@@ -3,22 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GS Barber Shop - Admin</title>
+<title>GS Barber Shop - Equipe</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>GS BARBER SHOP</h1><p>Painel do barbeiro / admin</p></header>
-<nav><a href="index.html">Agendar</a><a href="admin.html" class="active">Painel Admin</a></nav>
+<header><h1>GS BARBER SHOP</h1><p>Área da equipe e suporte</p></header>
+<nav><a href="index.html">Agendar</a><a href="admin.html" class="active">Equipe / Admin</a></nav>
 <div class="container">
 <div class="card" id="loginCard">
-<h2>Login (admin / 1234)</h2>
+<h2>Login da equipe</h2>
+<p style="color:var(--muted);font-size:13px">admin (barbeiro/gerente) • suporte (acesso geral, gerencia usuários)</p>
 <label>Usuário</label><input id="user" value="admin">
-<label>Senha</label><input id="pass" type="password" value="1234">
+<label>Senha</label><input id="pass" type="password">
 <button onclick="login()">Entrar</button>
 <div id="loginMsg" class="msg"></div>
 </div>
 <div id="painel" style="display:none">
-<div class="kpis">
+<p>Logado como <strong id="who"></strong> (<span id="whoPerfil"></span>) <button class="ghost" onclick="logout()">Sair</button></p>
+<div class="kpis" id="kpis">
 <div class="kpi"><span>Agend. (mês)</span><strong id="kTotal">0</strong></div>
 <div class="kpi"><span>Faturamento</span><strong id="kFat">R$ 0</strong></div>
 <div class="kpi"><span>Concluídos</span><strong id="kConc">0</strong></div>
@@ -32,8 +34,22 @@
 <div class="card"><h2>Barbeiros</h2><div id="barbList"></div><label>Nome</label><input id="nbNome"><label>Especialidade</label><input id="nbEsp"><label>Telefone</label><input id="nbTel"><button onclick="addBarbeiro()">Adicionar</button></div>
 <div class="card"><h2>Serviços</h2><div id="servList"></div><label>Nome</label><input id="nsNome"><label>Preço</label><input id="nsPreco" type="number"><label>Duração (min)</label><input id="nsDur" type="number" value="30"><button onclick="addServico()">Adicionar</button></div>
 </div>
-<div class="card"><h2>Relatório mensal</h2><input type="month" id="mesRel" style="max-width:200px"><button onclick="relatorio()">Gerar</button> <button class="ghost" onclick="exportar()">Exportar CSV</button><pre id="relOut" style="white-space:pre-wrap"></pre></div>
-<button class="danger" onclick="logout()">Sair</button>
+<div class="card" id="repCard"><h2>Relatório mensal</h2><input type="month" id="mesRel" style="max-width:200px"><button onclick="relatorio()">Gerar</button> <button class="ghost" onclick="exportar()">Exportar CSV</button><pre id="relOut" style="white-space:pre-wrap"></pre></div>
+<div class="card" id="usersCard" style="display:none">
+<h2>Usuários (suporte geral)</h2>
+<p style="color:var(--muted);font-size:13px">Crie, edite, ative/desative ou exclua contas. Clientes desativados não conseguem entrar.</p>
+<table><thead><tr><th>Usuário</th><th>Nome</th><th>Telefone</th><th>Perfil</th><th>Ativo</th><th>Agend.</th><th>Ações</th></tr></thead><tbody id="users"></tbody></table>
+<h3>Novo usuário</h3>
+<div class="grid2">
+<div><label>Nome</label><input id="nuNome"><label>Usuário (login)</label><input id="nuUser"><label>Telefone</label><input id="nuTel"></div>
+<div><label>Senha</label><input id="nuPass" type="password"><label>Perfil</label><select id="nuPerfil"><option value="cliente">cliente</option><option value="admin">admin</option><option value="suporte">suporte</option></select><button onclick="addUser()">Criar usuário</button></div>
+</div>
+<h3>Editar usuário</h3>
+<div class="grid2">
+<div><label>ID</label><input id="euId" readonly><label>Nome</label><input id="euNome"><label>Telefone</label><input id="euTel"></div>
+<div><label>Perfil</label><select id="euPerfil"><option value="cliente">cliente</option><option value="admin">admin</option><option value="suporte">suporte</option></select><label>Ativo</label><select id="euAtivo"><option value="true">sim</option><option value="false">não</option></select><label>Nova senha (vazio = manter)</label><input id="euPass" type="password"><button onclick="saveUser()">Salvar</button> <button class="danger" onclick="delUser()">Excluir conta</button></div>
+</div>
+</div>
 </div>
 </div>
 <script src="admin.js"></script>

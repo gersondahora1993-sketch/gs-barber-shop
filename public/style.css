@@ -35,3 +35,4 @@ th{color:var(--gold)}
 .servico{border:1px solid #333;border-radius:10px;padding:14px;cursor:pointer}
 .servico.sel{border-color:var(--gold);background:#221d08}
 .servico strong{color:var(--gold)}
+.tabs{display:flex;gap:10px;margin-bottom:10px}

@@ -13,21 +13,58 @@
 </header>
 <nav>
 <a href="index.html" class="active">Agendar</a>
-<a href="admin.html">Painel Admin</a>
+<a href="admin.html">Equipe / Admin</a>
 </nav>
 <div class="container">
+
+<div class="card" id="authCard">
+<h2 id="authTitle">Entrar</h2>
+<div class="tabs">
+<button class="ghost" id="tabLogin" onclick="tab('login')">Entrar</button>
+<button class="ghost" id="tabCad" onclick="tab('cad')">Criar conta</button>
+</div>
+<div id="boxLogin">
+<label>Usuário</label><input id="lUser" placeholder="seu usuario">
+<label>Senha</label><input id="lPass" type="password" placeholder="sua senha">
+<button onclick="fazerLogin()">Entrar</button>
+</div>
+<div id="boxCad" style="display:none">
+<label>Nome completo</label><input id="cNome" placeholder="Ex: João Silva">
+<label>Usuário (login)</label><input id="cUser" placeholder="Ex: joao.silva">
+<label>WhatsApp</label><input id="cTel" placeholder="Ex: 11987654321">
+<label>Senha (mín. 4 caracteres)</label><input id="cPass" type="password" placeholder="Escolha uma senha">
+<button onclick="cadastrar()">Criar minha conta</button>
+</div>
+<div id="authMsg" class="msg"></div>
+<p style="color:var(--muted);font-size:13px">Cada cliente tem seu login. Ninguém vê os agendamentos de ninguém.</p>
+</div>
+
+<div id="app" style="display:none">
+<div class="card">
+<h2>Olá, <span id="hello"></span>! <button class="ghost" onclick="sair()">Sair</button></h2>
+<div class="grid2">
+<div>
+<label>Meu nome</label><input id="meNome">
+<label>Meu WhatsApp</label><input id="meTel">
+<label>Nova senha (deixe vazio p/ manter)</label><input id="mePass" type="password">
+<button class="ghost" onclick="salvarPerfil()">Salvar meus dados</button>
+</div>
+<div>
+<p style="color:var(--muted);font-size:13px">Seus dados ficam ligados à sua conta. Seu telefone é usado no WhatsApp de confirmação.</p>
+<div id="perfilMsg" class="msg"></div>
+</div>
+</div>
+</div>
+
 <div class="card">
 <h2>Serviços</h2>
 <div id="servicos" class="servico-list"></div>
 </div>
+
 <div class="card">
 <h2>Agendar horário</h2>
 <div class="grid2">
 <div>
-<label>Seu nome</label>
-<input id="nome" placeholder="Ex: João Silva">
-<label>WhatsApp (só números)</label>
-<input id="tel" placeholder="Ex: 11987654321">
 <label>Barbeiro</label>
 <select id="barbeiro"></select>
 <label>Data</label>
@@ -40,14 +77,17 @@
 <textarea id="obs" rows="3" placeholder="Ex: degradê navalhado"></textarea>
 <div id="msg" class="msg"></div>
 <button onclick="agendar()">Confirmar agendamento</button>
-<button class="ghost" onclick="verMeus()">Meus agendamentos</button>
 </div>
 </div>
 </div>
-<div class="card" id="meusCard" style="display:none">
+
+<div class="card">
 <h2>Meus agendamentos</h2>
+<button class="ghost" onclick="verMeus()">Atualizar lista</button>
 <table><thead><tr><th>Data</th><th>Hora</th><th>Barbeiro</th><th>Serviço</th><th>Status</th><th></th></tr></thead><tbody id="meus"></tbody></table>
 </div>
+</div>
+
 </div>
 <script src="app.js"></script>
 </body>
