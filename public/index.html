@@ -3,92 +3,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GS Barber Shop - Agendamento</title>
+<title>GS Barber Shop — Agende seu horário</title>
+<meta name="description" content="Agende corte, barba e mais na GS Barber Shop em menos de 1 minuto.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-<h1>GS BARBER SHOP</h1>
-<p>Corte na régua • Agende seu horário</p>
-</header>
-<nav>
-<a href="index.html" class="active">Agendar</a>
-<a href="admin.html">Equipe / Admin</a>
-</nav>
-<div class="container">
+<header class="topbar"><div class="topbar-in">
+<a class="brand" href="index.html"><span class="logo-mark">GS</span><span><b>GS BARBER SHOP</b><small>Agendamento online</small></span></a>
+<nav class="nav"><a href="index.html" class="active">Agendar</a><a href="admin.html">Equipe</a></nav>
+</div></header>
 
-<div class="card" id="authCard">
+<div class="container">
+<section class="hero">
+<span class="kicker">✂ Barbearia • desde 09:00 às 19:00</span>
+<h1>Seu corte marcado em <em>menos de 1 minuto.</em></h1>
+<p>Escolha o serviço, o barbeiro e o horário. Confirme no WhatsApp e chegue direto na cadeira — sem fila, sem espera.</p>
+<div class="btn-row">
+<button onclick="document.getElementById('agendarSec').scrollIntoView({behavior:'smooth'})">Agendar agora</button>
+<button class="ghost" onclick="tab('cad');document.getElementById('authCard').scrollIntoView({behavior:'smooth'})">Criar conta grátis</button>
+</div>
+<div class="hero-stats">
+<div><b id="hsServ">5</b><span>serviços</span></div>
+<div><b>09–19h</b><span>todos os dias</span></div>
+<div><b>WhatsApp</b><span>confirmação automática</span></div>
+</div>
+</section>
+
+<!-- AUTH -->
+<div class="card auth-grid" id="authCard">
+<div class="auth-brand">
+<span class="logo-mark">GS</span>
+<h2>Sua conta, <em>seus horários.</em></h2>
+<p>Cada cliente tem login próprio. Ninguém vê os agendamentos de ninguém.</p>
+<ul>
+<li>Agende e cancele quando quiser</li>
+<li>Histórico completo dos seus cortes</li>
+<li>Confirmação automática no WhatsApp</li>
+</ul>
+</div>
+<div class="auth-form">
 <h2 id="authTitle">Entrar</h2>
 <div class="tabs">
-<button class="ghost" id="tabLogin" onclick="tab('login')">Entrar</button>
-<button class="ghost" id="tabCad" onclick="tab('cad')">Criar conta</button>
+<button id="tabLogin" class="on" onclick="tab('login')">Entrar</button>
+<button id="tabCad" onclick="tab('cad')">Criar conta</button>
 </div>
 <div id="boxLogin">
-<label>Usuário</label><input id="lUser" placeholder="seu usuario">
-<label>Senha</label><input id="lPass" type="password" placeholder="sua senha">
-<button onclick="fazerLogin()">Entrar</button>
+<label>Usuário</label><input id="lUser" placeholder="seu usuario" autocomplete="username">
+<label>Senha</label><input id="lPass" type="password" placeholder="sua senha" autocomplete="current-password">
+<button onclick="fazerLogin()" style="width:100%">Entrar na minha conta</button>
 </div>
 <div id="boxCad" style="display:none">
-<label>Nome completo</label><input id="cNome" placeholder="Ex: João Silva">
-<label>Usuário (login)</label><input id="cUser" placeholder="Ex: joao.silva">
-<label>WhatsApp</label><input id="cTel" placeholder="Ex: 11987654321">
-<label>Senha (mín. 4 caracteres)</label><input id="cPass" type="password" placeholder="Escolha uma senha">
-<button onclick="cadastrar()">Criar minha conta</button>
+<div class="grid2">
+<div><label>Nome completo</label><input id="cNome" placeholder="Ex: João Silva"></div>
+<div><label>Usuário (login)</label><input id="cUser" placeholder="Ex: joao.silva"></div>
+</div>
+<div class="grid2">
+<div><label>WhatsApp</label><input id="cTel" placeholder="Ex: 11987654321" inputmode="numeric"></div>
+<div><label>Senha (mín. 4 caracteres)</label><input id="cPass" type="password" placeholder="Escolha uma senha"></div>
+</div>
+<button onclick="cadastrar()" style="width:100%">Criar minha conta</button>
 </div>
 <div id="authMsg" class="msg"></div>
-<p style="color:var(--muted);font-size:13px">Cada cliente tem seu login. Ninguém vê os agendamentos de ninguém.</p>
+</div>
 </div>
 
+<!-- APP -->
 <div id="app" style="display:none">
 <div class="card">
-<h2>Olá, <span id="hello"></span>! <button class="ghost" onclick="sair()">Sair</button></h2>
+<div class="card-head"><span class="icon">👋</span><div>
+<h2>Olá, <span id="hello"></span>!</h2>
+<p>Gerencie seus dados e agende abaixo.</p>
+</div>
+<span style="margin-left:auto" class="user-chip"><span class="avatar" id="avatar">?</span><button class="ghost sm" onclick="sair()">Sair</button></span>
+</div>
 <div class="grid2">
 <div>
 <label>Meu nome</label><input id="meNome">
-<label>Meu WhatsApp</label><input id="meTel">
-<label>Nova senha (deixe vazio p/ manter)</label><input id="mePass" type="password">
+<label>Meu WhatsApp</label><input id="meTel" inputmode="numeric">
+<label>Nova senha (vazio = manter)</label><input id="mePass" type="password">
 <button class="ghost" onclick="salvarPerfil()">Salvar meus dados</button>
 </div>
 <div>
-<p style="color:var(--muted);font-size:13px">Seus dados ficam ligados à sua conta. Seu telefone é usado no WhatsApp de confirmação.</p>
+<div class="resumo" id="proximoBox" style="display:none">📅 <b>Próximo horário:</b> <span id="proximoTxt"></span></div>
 <div id="perfilMsg" class="msg"></div>
+<p style="color:var(--muted);font-size:.82rem">Seu telefone é usado na confirmação do WhatsApp. Seus horários são privados — só você vê.</p>
 </div>
 </div>
 </div>
 
-<div class="card">
-<h2>Serviços</h2>
+<div class="card" id="agendarSec">
+<div class="card-head"><span class="icon">💈</span><div>
+<h2>1 · Escolha o serviço</h2><p>Toque para selecionar.</p>
+</div></div>
 <div id="servicos" class="servico-list"></div>
 </div>
 
 <div class="card">
-<h2>Agendar horário</h2>
+<div class="card-head"><span class="icon">📅</span><div>
+<h2>2 · Barbeiro, data e horário</h2><p>Slots de 30 min, das 09:00 às 19:00.</p>
+</div></div>
+<ol class="steps"><li id="st1"><i>1</i>Serviço</li><li id="st2"><i>2</i>Data e barbeiro</li><li id="st3"><i>3</i>Horário</li></ol>
 <div class="grid2">
 <div>
-<label>Barbeiro</label>
-<select id="barbeiro"></select>
-<label>Data</label>
-<input type="date" id="data">
+<label>Barbeiro</label><select id="barbeiro"></select>
+<label>Data</label><input type="date" id="data">
+<label>Observação (opcional)</label>
+<textarea id="obs" rows="2" placeholder="Ex: degradê navalhado"></textarea>
 </div>
 <div>
-<label>Horários disponíveis (09:00 - 19:00)</label>
+<label>Horários disponíveis</label>
 <div id="horas" class="horas"></div>
-<label>Observação</label>
-<textarea id="obs" rows="3" placeholder="Ex: degradê navalhado"></textarea>
+<div class="resumo" id="resumoBox" style="display:none">💈 <b id="resumoTxt"></b></div>
 <div id="msg" class="msg"></div>
-<button onclick="agendar()">Confirmar agendamento</button>
+<button id="btnAgendar" onclick="agendar()" style="width:100%">✓ Confirmar agendamento</button>
 </div>
 </div>
 </div>
 
 <div class="card">
-<h2>Meus agendamentos</h2>
-<button class="ghost" onclick="verMeus()">Atualizar lista</button>
-<table><thead><tr><th>Data</th><th>Hora</th><th>Barbeiro</th><th>Serviço</th><th>Status</th><th></th></tr></thead><tbody id="meus"></tbody></table>
+<div class="card-head"><span class="icon">🗂️</span><div>
+<h2>Meus agendamentos</h2><p>Remarque ou cancele quando precisar.</p>
+</div>
+<span style="margin-left:auto"><button class="ghost sm" onclick="verMeus()">↻ Atualizar</button></span>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Data</th><th>Hora</th><th>Barbeiro</th><th>Serviço</th><th>Status</th><th></th></tr></thead><tbody id="meus"></tbody></table></div>
 </div>
 </div>
 
+<footer>GS Barber Shop • feito para portfólio — agendamento real com login, privacidade e suporte geral.</footer>
 </div>
+<div id="toasts"></div>
 <script src="app.js"></script>
 </body>
 </html>
